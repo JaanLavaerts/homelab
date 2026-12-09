@@ -18,3 +18,9 @@
 
 # Track Glance config & assets
 !stacks/monitor-stack/glance/**
+
+# Track the game-request web app source (not dependencies, builds or runtime data)
+!stacks/media-stack/game-request/**
+stacks/media-stack/game-request/node_modules/
+stacks/media-stack/game-request/dist/
+stacks/media-stack/game-request/data/

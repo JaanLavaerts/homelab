@@ -11,8 +11,10 @@ services:
       - WIREGUARD_ADDRESSES=${WIREGUARD_ADDRESSES}
       - SERVER_COUNTRIES=Sweden,Netherlands,Germany
       - FIREWALL_VPN_INPUT_PORTS=7310
+      - FIREWALL_INPUT_PORTS=8191
       - TZ=Europe/Brussels
       - HTTP_CONTROL_SERVER_AUTH_DEFAULT_ROLE={"auth":"none"}
+      - HTTPPROXY=on
     cap_add:
       - NET_ADMIN
     devices:
@@ -23,7 +25,9 @@ services:
       - 7310:7310/udp
       - 8000:8000
       - 9191:9191
+      - 8888:8888
     restart: unless-stopped
+
   qbittorrent:
     image: linuxserver/qbittorrent:latest
     container_name: qbittorrent
@@ -40,6 +44,7 @@ services:
     depends_on:
       - gluetun
     restart: unless-stopped
+
   dispatcharr:
     image: ghcr.io/dispatcharr/dispatcharr:latest
     container_name: dispatcharr
@@ -55,6 +60,7 @@ services:
     depends_on:
       - gluetun
     restart: unless-stopped
+
   radarr:
     image: linuxserver/radarr:latest
     container_name: radarr
@@ -69,6 +75,7 @@ services:
     ports:
       - 7878:7878
     restart: unless-stopped
+
   sonarr:
     image: linuxserver/sonarr:latest
     container_name: sonarr
@@ -84,6 +91,7 @@ services:
     ports:
       - 8989:8989
     restart: unless-stopped
+
   prowlarr:
     image: linuxserver/prowlarr:latest
     container_name: prowlarr
@@ -96,15 +104,18 @@ services:
     ports:
       - 9696:9696
     restart: unless-stopped
+
   flaresolverr:
     image: ghcr.io/flaresolverr/flaresolverr:latest
     container_name: flaresolverr
+    network_mode: service:gluetun
     environment:
       - LOG_LEVEL=info
       - TZ=Europe/Brussels
-    ports:
-      - 8191:8191
+    depends_on:
+      - gluetun
     restart: unless-stopped
+
   jackett:
     image: linuxserver/jackett:latest
     container_name: jackett
@@ -117,6 +128,7 @@ services:
     ports:
       - 9117:9117
     restart: unless-stopped
+
   bazarr:
     image: linuxserver/bazarr:latest
     container_name: bazarr
@@ -131,6 +143,7 @@ services:
     ports:
       - 6767:6767
     restart: unless-stopped
+
   jellyfin:
     image: linuxserver/jellyfin:latest
     container_name: jellyfin
@@ -148,12 +161,14 @@ services:
     extra_hosts:
       - host.docker.internal:host-gateway
     restart: unless-stopped
+
   cloudflared:
     image: cloudflare/cloudflared:latest
     command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TOKEN}
     restart: unless-stopped
     depends_on:
       - jellyfin
+
   pocket-id:
     image: ghcr.io/pocket-id/pocket-id:v2
     container_name: pocket-id
@@ -163,11 +178,12 @@ services:
     volumes:
       - ./pocketid/data:/app/data
     environment:
-      - APP_URL=https://auth.jaanlavaerts.com
+      - APP_URL=https://auth.bakske.dev
       - ENCRYPTION_KEY=${POCKETID_ENCRYPTION_KEY}
       - TRUST_PROXY=true
-      - RELYING_PARTY_ID=auth.jaanlavaerts.com
-      - RELYING_PARTY_ORIGIN=https://auth.jaanlavaerts.com
+      - RELYING_PARTY_ID=auth.bakske.dev
+      - RELYING_PARTY_ORIGIN=https://auth.bakske.dev
+
   tracearr:
     image: ghcr.io/connorgallopo/tracearr:supervised
     container_name: tracearr
@@ -180,6 +196,7 @@ services:
       - ./tracearr/data:/data/tracearr
       - ./tracearr/postgres:/data/postgres
       - ./tracearr/redis:/data/redis
+
   sportarr:
     image: sportarr/sportarr:latest
     container_name: sportarr
@@ -194,26 +211,28 @@ services:
     ports:
       - 1867:1867
     restart: unless-stopped
+
   game-request:
-    image: python:3.13-alpine
+    build: ./game-request
+    image: game-request:local
     container_name: game-request
-    command: python -u /app/app.py
     environment:
       - TZ=Europe/Brussels
       - SPORTARR_URL=http://sportarr:1867
       - SPORTARR_API_KEY=${SPORTARR_API_KEY}
       # Sportarr league ids
       - NBA_LEAGUE_IDS=4
-      - OTHER_LEAGUE_IDS=8,14,15,16
-      - NCAA_LEAGUE_IDS=8
-      - TOURNAMENT_ONLY_LEAGUE_IDS=8
+      - NCAA_LEAGUE_IDS=18
+      - DATA_DIR=/data
     volumes:
-      - ./game-request:/app:ro
+      # Release check cache and followed teams.
+      - ./game-request/data:/data
     ports:
       - 8585:8080
     depends_on:
       - sportarr
     restart: unless-stopped
+
   seerr:
     image: ghcr.io/seerr-team/seerr:latest
     container_name: seerr
@@ -237,4 +256,5 @@ services:
       - radarr
       - sonarr
     restart: unless-stopped
+
 networks: {}

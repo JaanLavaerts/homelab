@@ -40,9 +40,9 @@ services:
       - /JaanNAS:/extra-filesystems/mergerfs__JaanNAS:ro
     devices:
       - /dev/dri/card0:/dev/dri/card0
-      - /dev/disk/by-id/ata-WDC_WD40EFRX-68N32N0_WD-WCC7K5SZATLK:/dev/disk/by-id/ata-WDC_WD40EFRX-68N32N0_WD-WCC7K5SZATLK
-      - /dev/disk/by-id/ata-WDC_WD40EFRX-68N32N0_WD-WCC7K6TP8Y8S:/dev/disk/by-id/ata-WDC_WD40EFRX-68N32N0_WD-WCC7K6TP8Y8S
-      - /dev/disk/by-id/ata-WDC_WD40EFRX-68WT0N0_WD-WCC4E0050794:/dev/disk/by-id/ata-WDC_WD40EFRX-68WT0N0_WD-WCC4E0050794
+      # - /dev/disk/by-id/ata-WDC_WD40EFRX-68N32N0_WD-WCC7K5SZATLK:/dev/disk/by-id/ata-WDC_WD40EFRX-68N32N0_WD-WCC7K5SZATLK
+      # - /dev/disk/by-id/ata-WDC_WD40EFRX-68N32N0_WD-WCC7K6TP8Y8S:/dev/disk/by-id/ata-WDC_WD40EFRX-68N32N0_WD-WCC7K6TP8Y8S
+      # - /dev/disk/by-id/ata-WDC_WD40EFRX-68WT0N0_WD-WCC4E0050794:/dev/disk/by-id/ata-WDC_WD40EFRX-68WT0N0_WD-WCC4E0050794
     environment:
       LISTEN: /beszel_socket/beszel.sock
       HUB_URL: http://192.168.1.10:8090

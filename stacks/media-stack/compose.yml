@@ -151,6 +151,8 @@ services:
       - PUID=1000
       - PGID=1000
       - TZ=Europe/Brussels
+      # OpenCL runtime for HDR/DV tone mapping on the Intel iGPU
+      - DOCKER_MODS=linuxserver/mods:jellyfin-opencl-intel
     volumes:
       - ./jellyfin/config:/config
       - ./media:/media

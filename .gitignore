@@ -4,10 +4,9 @@
 # Allow all directories (needed to reach files)
 !*/
 
-# Keep dockge, stacks, and README
-!dockge/
+# Keep stacks and the root README
 !stacks/
-!README.md
+!/README.md
 
 # Keep the gitignore itself
 !.gitignore

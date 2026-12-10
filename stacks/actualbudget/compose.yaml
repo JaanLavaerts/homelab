@@ -1,0 +1,19 @@
+services:
+  actual:
+    image: actualbudget/actual-server:nightly
+    container_name: actual
+    restart: unless-stopped
+    volumes:
+      - ./actual-data:/data
+    ports:
+      - "5006:5006"
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: cloudflared
+    restart: unless-stopped
+    command: tunnel run
+    environment:
+      TUNNEL_TOKEN: ${TOKEN}
+    depends_on:
+      - actual

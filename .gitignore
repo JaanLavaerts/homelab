@@ -15,6 +15,10 @@
 # Allow .env and compose.yml anywhere
 !**/.env.example
 !**/compose.yml
+!**/compose.yaml
+
+# Host scripts (backup, backup check, git auto-push)
+!/*.sh
 
 # Track Glance config & assets
 !stacks/monitor-stack/glance/**

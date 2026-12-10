@@ -123,3 +123,6 @@ pages:
                   - title: Pocket ID (public)
                     icon: /assets/pocketid.webp
                     url: https://auth.bakske.dev
+                  - title: NBA Games
+                    icon: /assets/ball.webp
+                    url: http://192.168.1.10:8585

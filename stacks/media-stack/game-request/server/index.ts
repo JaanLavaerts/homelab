@@ -6,7 +6,6 @@ import type { ActionResponse, AppConfig } from "../shared/types.ts";
 import { ALL_LEAGUE_IDS, DEFAULT_TAB, PORT, TABS } from "./config.ts";
 import { sportarr, UpstreamError } from "./clients.ts";
 import { lineups } from "./espn.ts";
-import { listFavorites, setFavorite } from "./favorites.ts";
 import {
   failedQueueItem, findShownGame, gamesForTab, getEvent, invalidateEvents, isCancellable, isFinished,
 } from "./games.ts";
@@ -139,15 +138,6 @@ app.post("/api/games/:id/retry", async (c) => {
   await sportarr("DELETE", `/api/queue/${queueId}?${query}`);
   changed();
   return c.json<ActionResponse>({ result: "retrying", title: game.title });
-});
-
-app.get("/api/favorites", (c) => c.json(listFavorites()));
-
-app.put("/api/favorites/:key", async (c) => {
-  const { name, on } = await c.req.json<{ name?: string; on?: boolean }>().catch(() => ({ name: undefined, on: undefined }));
-  const key = c.req.param("key");
-  if (!/^[\w/-]+:\d+$/.test(key) || !name || typeof on !== "boolean") return c.json({ error: "Invalid team" }, 400);
-  return c.json(setFavorite(key, name.slice(0, 80), on));
 });
 
 app.all("/api/*", (c) => c.json({ error: "Not found" }, 404));

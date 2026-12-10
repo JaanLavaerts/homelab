@@ -17,7 +17,6 @@ interface Props {
   timeZone: string;
   busy: boolean;
   grabbing: string | null;
-  favorite: boolean;
   onAction: (action: "request" | "cancel" | "retry") => void;
   onGrab: (guid: string) => void;
 }
@@ -29,7 +28,7 @@ const TeamName = ({ team }: { team: Team }) => (
   </>
 );
 
-export function GameCard({ game, timeZone, busy, grabbing, favorite, onAction, onGrab }: Props) {
+export function GameCard({ game, timeZone, busy, grabbing, onAction, onGrab }: Props) {
   const [open, setOpen] = useState(false);
   const [opened, setOpened] = useState(false);
   const toggle = () => {
@@ -58,7 +57,7 @@ export function GameCard({ game, timeZone, busy, grabbing, favorite, onAction, o
 
   const p = game.progress;
   return (
-    <article className={`game${open ? " open" : ""}${favorite ? " fav" : ""}`}>
+    <article className={`game${open ? " open" : ""}`}>
       <div className={`card${game.hasLineups ? "" : " static"}`} onClick={toggle}>
         {game.thumb ? (
           <img className="thumb" src={game.thumb} alt="" loading="lazy" />
@@ -81,7 +80,6 @@ export function GameCard({ game, timeZone, busy, grabbing, favorite, onAction, o
             aria-expanded={game.hasLineups ? open : undefined}
             onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), toggle())}
           >
-            {favorite && <span className="star" title="Followed team">★</span>}
             {game.home && game.away ? <><TeamName team={game.away} /> <em>@</em> <TeamName team={game.home} /></> : game.title}
           </div>
           <div className="meta">

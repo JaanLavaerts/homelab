@@ -44,9 +44,7 @@ async function findEspnGame(e: SportarrEvent, sport: string): Promise<EspnEvent 
   return null;
 }
 
-const teamKey = (sport: string, id: string) => `${sport}:${id}`;
-
-/** Away/home teams with ESPN ids, ranks and logos; scoreboards are cached per day. */
+/** Away/home teams with ranks and logos; scoreboards are cached per day. */
 export async function espnTeams(e: SportarrEvent): Promise<[Team, Team] | null> {
   const sport = ESPN_SPORTS.get(e.leagueId);
   if (!sport) return null;
@@ -55,7 +53,6 @@ export async function espnTeams(e: SportarrEvent): Promise<[Team, Team] | null> 
   const [away, home] = awayFirst(event.competitions[0].competitors).map((c): Team => {
     const rank = c.curatedRank?.current;
     return {
-      key: teamKey(sport, c.team.id),
       // NBA: full names ("Boston Celtics"); NCAA: school ("North Dakota State").
       name: (sport.includes("college") ? c.team.location : c.team.displayName) ?? c.team.shortDisplayName ?? "",
       rank: rank && rank < 99 ? rank : null,
@@ -81,11 +78,9 @@ export async function lineups(e: SportarrEvent): Promise<LineupsResponse> {
     })));
   }
   const competitors = awayFirst(summary.header.competitions[0].competitors);
-  // Teams are returned even before lineups are out, so they can be followed.
   return {
     teams: competitors.map((c) => ({
       name: c.team.displayName ?? "",
-      key: teamKey(sport, c.team.id),
       starters: starters.get(c.team.id) ?? [],
     })),
   };

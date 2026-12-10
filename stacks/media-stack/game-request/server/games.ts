@@ -158,7 +158,7 @@ export async function queuedEventIds(): Promise<Set<number>> {
 }
 
 function sportarrTeam(name: string | null | undefined): Team | null {
-  return name ? { key: null, name, rank: null, logo: null, color: null } : null;
+  return name ? { name, rank: null, logo: null, color: null } : null;
 }
 
 /** ESPN team data (logo, rank, key) under Sportarr's team name when it has one. */

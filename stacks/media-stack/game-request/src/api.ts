@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import type {
-  ActionResponse, AppConfig, Favorite, GameState, GamesResponse, LineupsResponse, ReleasesResponse,
+  ActionResponse, AppConfig, GameState, GamesResponse, LineupsResponse, ReleasesResponse,
 } from "../shared/types.ts";
 
 async function api<T>(url: string, init?: RequestInit): Promise<T> {
@@ -104,21 +104,5 @@ export function useGameAction(tab: string) {
     },
     onError: (_err, _vars, ctx) => ctx?.previous && qc.setQueryData(key, ctx.previous),
     onSettled: () => qc.invalidateQueries({ queryKey: ["games"] }),
-  });
-}
-
-export const useFavorites = () =>
-  useQuery({ queryKey: ["favorites"], queryFn: () => api<Favorite[]>("/api/favorites"), staleTime: 60_000 });
-
-export function useToggleFavorite() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: ({ key, name, on }: { key: string; name: string; on: boolean }) =>
-      api<Favorite[]>(`/api/favorites/${encodeURIComponent(key)}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, on }),
-      }),
-    onSuccess: (data) => qc.setQueryData(["favorites"], data),
   });
 }

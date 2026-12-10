@@ -18,8 +18,6 @@ export interface Progress {
 export type GameState = "available" | "requested" | "auto" | "open";
 
 export interface Team {
-  /** Stable id for favourites: "<espn sport>:<espn team id>". */
-  key: string | null;
   name: string;
   /** AP/Coaches poll rank (NCAA), null when unranked. */
   rank: number | null;
@@ -87,16 +85,10 @@ export interface ReleasesResponse {
 
 export interface Lineup {
   name: string;
-  key: string | null;
   starters: { pos: string; name: string }[];
 }
 
 export type LineupsResponse = { note: string } | { teams: Lineup[] };
-
-export interface Favorite {
-  key: string;
-  name: string;
-}
 
 export interface ActionResponse {
   result: "requested" | "searching" | "cancelled" | "grabbed" | "retrying";

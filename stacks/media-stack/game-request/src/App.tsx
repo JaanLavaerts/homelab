@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Game } from "../shared/types.ts";
-import { useConfig, useFavorites, useGameAction, useGames, type GameAction } from "./api.ts";
+import { useConfig, useGameAction, useGames, type GameAction } from "./api.ts";
 import { GameCard } from "./components/GameCard.tsx";
 import { useToast } from "./components/Toasts.tsx";
 import { dayLabel, shortDate } from "./format.ts";
@@ -34,22 +34,16 @@ function useTabParam(): [string | null, (tab: string) => void] {
 interface Filters {
   query: string;
   top25: boolean;
-  following: boolean;
 }
 
-const NO_FILTERS: Filters = { query: "", top25: false, following: false };
+const NO_FILTERS: Filters = { query: "", top25: false };
 
-const isFollowed = (g: Game, followed: Set<string>) =>
-  [g.away?.key, g.home?.key].some((k) => k && followed.has(k));
-
-function groupByDay(games: Game[], followed: Set<string>) {
+function groupByDay(games: Game[]) {
   const groups: { day: string; games: Game[] }[] = [];
   for (const g of games) {
     if (groups.at(-1)?.day !== g.day) groups.push({ day: g.day, games: [] });
     groups.at(-1)!.games.push(g);
   }
-  // Followed teams first within each day; sort is stable, so start times stay in order.
-  for (const group of groups) group.games.sort((a, b) => Number(isFollowed(b, followed)) - Number(isFollowed(a, followed)));
   return groups;
 }
 
@@ -59,7 +53,6 @@ export function App() {
   const tabs = config.data?.tabs ?? [];
   const tab = tabs.some((t) => t.key === tabParam) ? tabParam! : config.data?.defaultTab;
   const games = useGames(tab);
-  const favorites = useFavorites();
   const action = useGameAction(tab ?? "");
   const toast = useToast();
   const [limits, setLimits] = useState<Record<string, number>>({});
@@ -72,16 +65,14 @@ export function App() {
 
   // While switching tabs the previous tab stays visible (dimmed) until the new one loads.
   const shown = games.data;
-  const followed = useMemo(() => new Set(favorites.data?.map((f) => f.key)), [favorites.data]);
   const hasRanks = !!shown?.games.some((g) => g.away?.rank || g.home?.rank);
 
   const visible = useMemo(() => {
     const q = filters.query.trim().toLowerCase();
     return (shown?.games ?? []).filter((g) =>
       (!q || [g.title, g.away?.name, g.home?.name].some((s) => s?.toLowerCase().includes(q)))
-      && (!filters.top25 || !!(g.away?.rank || g.home?.rank))
-      && (!filters.following || isFollowed(g, followed)));
-  }, [shown, filters, followed]);
+      && (!filters.top25 || !!(g.away?.rank || g.home?.rank)));
+  }, [shown, filters]);
 
   const run = (a: GameAction) =>
     action.mutate(a, {
@@ -134,16 +125,6 @@ export function App() {
                 Top 25
               </button>
             )}
-            {followed.size > 0 && (
-              <button
-                className={`chip${filters.following ? " on" : ""}`}
-                aria-pressed={filters.following}
-                title={favorites.data?.map((f) => f.name).join(", ")}
-                onClick={() => setFilters((f) => ({ ...f, following: !f.following }))}
-              >
-                ★ Following
-              </button>
-            )}
           </div>
         )}
         {(config.error || games.error) && !shown ? (
@@ -156,7 +137,7 @@ export function App() {
         ) : visible.length === 0 ? (
           <p className="empty">{shown.games.length ? "No games match these filters." : "No games in the current window."}</p>
         ) : (
-          groupByDay(visible, followed).map((group) => {
+          groupByDay(visible).map((group) => {
             const limit = limits[group.day] ?? PAGE_SIZE;
             return (
               <section key={group.day}>
@@ -168,7 +149,6 @@ export function App() {
                     timeZone={shown.timeZone}
                     busy={pending?.id === g.id && pending.action !== "grab"}
                     grabbing={pending?.id === g.id && pending.action === "grab" ? pending.guid : null}
-                    favorite={isFollowed(g, followed)}
                     onAction={(kind) => run({ id: g.id, action: kind })}
                     onGrab={(guid) => run({ id: g.id, action: "grab", guid })}
                   />

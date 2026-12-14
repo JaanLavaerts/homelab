@@ -46,7 +46,7 @@ flowchart LR
 | [game-request](stacks/media-stack/game-request) | Custom web app to browse and grab sports games via Sportarr |
 | [seerr](https://github.com/seerr-team/seerr) | Media request portal |
 | [jellyfin](https://github.com/jellyfin/jellyfin) | Media server |
-| [calibre-web-automated](https://github.com/crocodilestick/Calibre-Web-Automated) | Ebook library (Calibre-Web fork): upload, read, convert; auto-imports and fetches metadata (incl. Hardcover) for books dropped in `/JaanNAS/books-ingest` |
+| [calibre-web-automated](https://github.com/crocodilestick/Calibre-Web-Automated) | Ebook library |
 | [tracearr](https://github.com/connorgallopo/Tracearr) | Jellyfin stream and user tracking |
 | [pocket-id](https://github.com/pocket-id/pocket-id) | OIDC / passkey login provider |
 | [cloudflared](https://github.com/cloudflare/cloudflared) | Cloudflare Tunnel for public access |

@@ -164,6 +164,26 @@ services:
       - host.docker.internal:host-gateway
     restart: unless-stopped
 
+  calibre-web-automated:
+    image: crocodilestick/calibre-web-automated:latest
+    container_name: calibre-web-automated
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Europe/Brussels
+      # Hardcover API token (hardcover.app/account/api) for the Hardcover metadata source
+      - HARDCOVER_TOKEN=${HARDCOVER_TOKEN}
+      # /JaanNAS is mergerfs (FUSE): poll for new files instead of relying on inotify
+      - NETWORK_SHARE_MODE=true
+    volumes:
+      - ./cwa/config:/config
+      # Books dropped here are imported into the library and then DELETED from this folder
+      - ./media/books-ingest:/cwa-book-ingest
+      - ./media/books:/calibre-library
+    ports:
+      - 8083:8083
+    restart: unless-stopped
+
   cloudflared:
     image: cloudflare/cloudflared:latest
     command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TOKEN}
